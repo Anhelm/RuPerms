@@ -8,7 +8,7 @@ license_url = "https://github.com/Anhelm/RuPerms/blob/main/LICENSE"
 homepage = "https://github.com/Anhelm/RuPerms"
 issues = "https://github.com/Anhelm/RuPerms/issues"
 api = "0.2"
-side = "both"
+side = "server"
 capabilities = ["registries"]
 
 [native]
