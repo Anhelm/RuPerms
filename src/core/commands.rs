@@ -4,10 +4,10 @@
 //! The game already gates admin usages by the `ruperms.admin` node and the
 //! console by usage level, but the dispatcher re-checks here for every
 //! player-run admin command, so functions and command blocks cannot reach a
-//! mutation through a stale tree. `lp info` is public (level 0) and shows the
+//! mutation through a stale tree. `rup info` is public (level 0) and shows the
 //! sender's own groups.
 //!
-//! Routing reads action words from the literal path (`lp user group add`)
+//! Routing reads action words from the literal path (`rup user group add`)
 //! and values from named arguments the glue layer resolved.
 
 use super::model::Database;
@@ -85,16 +85,16 @@ impl Outcome {
     }
 }
 
-/// Runs one parsed `/lp вЂ¦` line. `literals` is the full literal path
-/// (`["lp", "user", "group", "add"]`); `args` holds the named values.
+/// Runs one parsed `/rup …` line. `literals` is the full literal path
+/// (`["rup", "user", "group", "add"]`); `args` holds the named values.
 pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'_>) -> Outcome {
     let lit = |i: usize| -> Option<&str> { literals.get(i).map(|s| s.as_str()) };
     match lit(0) {
-        Some("lp") | Some("permissions") => {}
+        Some("rup") | Some("permissions") => {}
         _ => return Outcome::default().refuse("unknown command"),
     }
 
-    // `/lp info` is the public usage: everyone may see their own groups.
+    // `/rup info` is the public usage: everyone may see their own groups.
     if lit(1) == Some("info") {
         return if sender.uuid.is_empty() {
             Outcome::default().say("the console has no groups")
@@ -114,7 +114,7 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
 
         (Some("user"), Some("info"), _) => match args.player {
             Some(uuid) => user_info(db, uuid),
-            None => usage("lp user <player> info"),
+            None => usage("rup user <player> info"),
         },
         (Some("user"), Some("group"), Some("add")) => {
             let (uuid, group) = want_user_group(args);
@@ -123,7 +123,7 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Ok(line) => Outcome::default().say(line).saved(db.members_of(group)),
                     Err(e) => Outcome::default().refuse(e),
                 },
-                (None, _) | (_, None) => usage("lp user <player> group add <group>"),
+                (None, _) | (_, None) => usage("rup user <player> group add <group>"),
             }
         }
         (Some("user"), Some("group"), Some("remove")) => {
@@ -133,10 +133,10 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Ok(line) => Outcome::default().say(line).saved(db.members_of(group)),
                     Err(e) => Outcome::default().refuse(e),
                 },
-                (None, _) | (_, None) => usage("lp user <player> group remove <group>"),
+                (None, _) | (_, None) => usage("rup user <player> group remove <group>"),
             }
         }
-        (Some("user"), Some("group"), _) => usage("lp user <player> group add|remove <group>"),
+        (Some("user"), Some("group"), _) => usage("rup user <player> group add|remove <group>"),
         (Some("user"), Some("parent"), Some("set")) => {
             let (uuid, group) = want_user_group(args);
             match (uuid, group) {
@@ -144,10 +144,10 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Ok(line) => Outcome::default().say(line).saved(db.members_of(group)),
                     Err(e) => Outcome::default().refuse(e),
                 },
-                (None, _) | (_, None) => usage("lp user <player> parent set <group>"),
+                (None, _) | (_, None) => usage("rup user <player> parent set <group>"),
             }
         }
-        (Some("user"), Some("parent"), _) => usage("lp user <player> parent set <group>"),
+        (Some("user"), Some("parent"), _) => usage("rup user <player> parent set <group>"),
         (Some("user"), Some("permission"), Some("set")) => {
             let (uuid, pattern) = want_user_node(args);
             match (uuid, pattern) {
@@ -163,7 +163,7 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     }
                 }
                 (None, _) | (_, None) => {
-                    usage("lp user <player> permission set <node> [true|false]")
+                    usage("rup user <player> permission set <node> [true|false]")
                 }
             }
         }
@@ -174,24 +174,24 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Ok(line) => Outcome::default().say(line).saved(vec![uuid.to_owned()]),
                     Err(e) => Outcome::default().refuse(e),
                 },
-                (None, _) | (_, None) => usage("lp user <player> permission unset <node>"),
+                (None, _) | (_, None) => usage("rup user <player> permission unset <node>"),
             }
         }
         (Some("user"), Some("permission"), _) => {
-            usage("lp user <player> permission set|unset <node> [true|false]")
+            usage("rup user <player> permission set|unset <node> [true|false]")
         }
         (Some("user"), Some("clear"), _) => match args.player {
             Some(uuid) => match db.user_clear(uuid) {
                 Ok(line) => Outcome::default().say(line).saved(vec![uuid.to_owned()]),
                 Err(e) => Outcome::default().refuse(e),
             },
-            None => usage("lp user <player> clear"),
+            None => usage("rup user <player> clear"),
         },
-        (Some("user"), _, _) => usage("lp user <player> info|group|parent|permission|clear"),
+        (Some("user"), _, _) => usage("rup user <player> info|group|parent|permission|clear"),
 
         (Some("group"), Some("create"), _) => {
             let Some(name) = args.group else {
-                return usage("lp group create <group> [weight]");
+                return usage("rup group create <group> [weight]");
             };
             match db.group_create(name) {
                 Err(e) => Outcome::default().refuse(e),
@@ -212,7 +212,7 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                 Ok((line, affected)) => Outcome::default().say(line).saved(affected),
                 Err(e) => Outcome::default().refuse(e),
             },
-            None => usage("lp group delete <group>"),
+            None => usage("rup group delete <group>"),
         },
         (Some("group"), Some("list"), _) => group_list(db),
         (Some("group"), Some("info"), _) => group_info(db, args.group),
@@ -227,7 +227,7 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Err(e) => Outcome::default().refuse(e),
                 },
                 (None, _) | (_, None) => {
-                    usage("lp group <group> permission set <node> [true|false]")
+                    usage("rup group <group> permission set <node> [true|false]")
                 }
             }
         }
@@ -238,11 +238,11 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Ok((line, members)) => Outcome::default().say(line).saved(members),
                     Err(e) => Outcome::default().refuse(e),
                 },
-                (None, _) | (_, None) => usage("lp group <group> permission unset <node>"),
+                (None, _) | (_, None) => usage("rup group <group> permission unset <node>"),
             }
         }
         (Some("group"), Some("permission"), _) => {
-            usage("lp group <group> permission set|unset <node> [true|false]")
+            usage("rup group <group> permission set|unset <node> [true|false]")
         }
         (Some("group"), Some("parent"), Some("add")) => {
             // The child is the named <group> argument; the parent arrives in
@@ -253,7 +253,7 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Ok((line, members)) => Outcome::default().say(line).saved(members),
                     Err(e) => Outcome::default().refuse(e),
                 },
-                (None, _) | (_, None) => usage("lp group <group> parent add <parent>"),
+                (None, _) | (_, None) => usage("rup group <group> parent add <parent>"),
             }
         }
         (Some("group"), Some("parent"), Some("remove")) => {
@@ -263,18 +263,18 @@ pub fn run(db: &mut Database, sender: Sender, literals: &[String], args: &Args<'
                     Ok((line, members)) => Outcome::default().say(line).saved(members),
                     Err(e) => Outcome::default().refuse(e),
                 },
-                (None, _) | (_, None) => usage("lp group <group> parent remove <parent>"),
+                (None, _) | (_, None) => usage("rup group <group> parent remove <parent>"),
             }
         }
         (Some("group"), Some("parent"), _) => {
-            usage("lp group <group> parent add|remove <parent>")
+            usage("rup group <group> parent add|remove <parent>")
         }
-        (Some("group"), _, _) => usage("lp group create|delete|list|info|permission|parent"),
+        (Some("group"), _, _) => usage("rup group create|delete|list|info|permission|parent"),
 
         (Some("track"), Some("list"), _) => track_list(db),
         (Some("track"), Some("promote"), _) => track_move(db, args, 1),
         (Some("track"), Some("demote"), _) => track_move(db, args, -1),
-        (Some("track"), _, _) => usage("lp track list|promote|demote"),
+        (Some("track"), _, _) => usage("rup track list|promote|demote"),
         _ => help(),
     }
 }
@@ -326,11 +326,11 @@ fn usage(line: &str) -> Outcome {
 
 fn help() -> Outcome {
     Outcome::default()
-        .say("RuPerms вЂ” LuckPerms-style permissions for Horizon")
-        .say("lp info вЂ” your own groups")
-        .say("lp user <player> info|group add|remove|parent set|permission set|unset|clear")
-        .say("lp group create|delete|list|info|permission set|unset|parent add|remove")
-        .say("lp track list|promote|demote, lp reload, lp import")
+        .say("RuPerms — LuckPerms-style permissions for Horizon")
+        .say("rup info — your own groups")
+        .say("rup user <player> info|group add|remove|parent set|permission set|unset|clear")
+        .say("rup group create|delete|list|info|permission set|unset|parent add|remove")
+        .say("rup track list|promote|demote, rup reload, rup import")
 }
 
 fn self_info(db: &Database, uuid: &str) -> Outcome {
@@ -392,7 +392,7 @@ fn group_list(db: &Database) -> Outcome {
 
 fn group_info(db: &Database, name: Option<&str>) -> Outcome {
     let Some(name) = name else {
-        return usage("lp group <group> info");
+        return usage("rup group <group> info");
     };
     let mut out = Outcome::default();
     match db.groups.get(name) {
@@ -437,7 +437,7 @@ fn track_list(db: &Database) -> Outcome {
 
 fn track_move(db: &mut Database, args: &Args<'_>, step: i64) -> Outcome {
     let (Some(track), Some(uuid)) = (args.track, args.player) else {
-        return usage("lp track promote|demote <track> <player>");
+        return usage("rup track promote|demote <track> <player>");
     };
     let ladder: Vec<String> = match db.tracks.get(track) {
         None => return Outcome::default().refuse(format!("track '{}' does not exist", track)),
@@ -548,9 +548,9 @@ mod tests {
         db.user_set_name("u1", "Steve");
         db.group_create("vip").unwrap();
         db.user_add_group("u1", "vip").unwrap();
-        let out = run_line(&mut db, sender("u1"), "lp info", &args(Some("u1"), None));
+        let out = run_line(&mut db, sender("u1"), "rup info", &args(Some("u1"), None));
         assert!(out.lines.iter().any(|l| l.contains("vip")));
-        let out = run_line(&mut db, console(), "lp info", &args(None, None));
+        let out = run_line(&mut db, console(), "rup info", &args(None, None));
         assert!(out.lines.iter().any(|l| l.contains("console has no groups")));
     }
 
@@ -561,19 +561,19 @@ mod tests {
             admin_ok: false,
             uuid: "u1".to_owned(),
         };
-        let out = run_line(&mut db, sender, "lp group list", &args(None, None));
+        let out = run_line(&mut db, sender, "rup group list", &args(None, None));
         assert!(out.lines.iter().any(|l| l.contains("do not have permission")));
     }
 
     #[test]
     fn group_create_delete_round_trip() {
         let mut db = Database::new();
-        let out = run_line(&mut db, console(), "lp group create", &args(None, Some("vip")));
+        let out = run_line(&mut db, console(), "rup group create", &args(None, Some("vip")));
         assert!(out.lines.iter().any(|l| l.contains("created")));
         assert!(out.save);
-        let out = run_line(&mut db, console(), "lp group delete", &args(None, Some("default")));
+        let out = run_line(&mut db, console(), "rup group delete", &args(None, Some("default")));
         assert!(out.lines.iter().any(|l| l.contains("cannot be deleted")));
-        let out = run_line(&mut db, console(), "lp group delete", &args(None, Some("vip")));
+        let out = run_line(&mut db, console(), "rup group delete", &args(None, Some("vip")));
         assert!(out.lines.iter().any(|l| l.contains("deleted")));
     }
 
@@ -582,11 +582,11 @@ mod tests {
         let mut db = Database::new();
         db.group_create("vip").unwrap();
         db.user_set_name("u1", "Steve");
-        let out = run_line(&mut db, console(), "lp user group add", &args(Some("u1"), Some("vip")));
+        let out = run_line(&mut db, console(), "rup user group add", &args(Some("u1"), Some("vip")));
         assert!(out.lines.iter().any(|l| l.contains("added to group")));
         assert_eq!(out.resend, vec!["u1".to_owned()]);
         assert!(out.save);
-        let out = run_line(&mut db, console(), "lp user group remove", &args(Some("u1"), Some("vip")));
+        let out = run_line(&mut db, console(), "rup user group remove", &args(Some("u1"), Some("vip")));
         assert!(out.lines.iter().any(|l| l.contains("removed from group")));
     }
 
@@ -594,7 +594,7 @@ mod tests {
     fn permission_set_reports_and_saves() {
         let mut db = Database::new();
         db.user_set_name("u1", "Steve");
-        let out = run_line(&mut db, console(), "lp user permission set", &args(Some("u1"), None));
+        let out = run_line(&mut db, console(), "rup user permission set", &args(Some("u1"), None));
         assert!(out.lines.iter().any(|l| l.contains("essentials.fly")));
         assert!(out.save);
         let answer = db.resolve("essentials.fly", "u1").unwrap();
@@ -608,14 +608,14 @@ mod tests {
         let out = run_line(
             &mut db,
             console(),
-            "lp group parent add",
+            "rup group parent add",
             &args(None, Some("vip")), // child vip, parent default
         );
         assert!(out.lines.iter().any(|l| l.contains("now inherits from")));
         let out = run_line(
             &mut db,
             console(),
-            "lp group parent remove",
+            "rup group parent remove",
             &args(None, Some("vip")),
         );
         assert!(out.lines.iter().any(|l| l.contains("no longer inherits")));
@@ -632,24 +632,24 @@ mod tests {
             vec!["member".into(), "mod".into(), "admin".into()],
         );
         db.user_set_name("u1", "Steve");
-        let out = run_line(&mut db, console(), "lp track promote", &args(Some("u1"), None));
+        let out = run_line(&mut db, console(), "rup track promote", &args(Some("u1"), None));
         assert!(out.lines.iter().any(|l| l.contains("member")));
-        let out = run_line(&mut db, console(), "lp track promote", &args(Some("u1"), None));
+        let out = run_line(&mut db, console(), "rup track promote", &args(Some("u1"), None));
         assert!(out.lines.iter().any(|l| l.contains("mod")));
-        let out = run_line(&mut db, console(), "lp track promote", &args(Some("u1"), None));
+        let out = run_line(&mut db, console(), "rup track promote", &args(Some("u1"), None));
         assert!(out.lines.iter().any(|l| l.contains("admin")));
-        let out = run_line(&mut db, console(), "lp track promote", &args(Some("u1"), None));
+        let out = run_line(&mut db, console(), "rup track promote", &args(Some("u1"), None));
         assert!(out.lines.iter().any(|l| l.contains("already at the top")));
-        let out = run_line(&mut db, console(), "lp track demote", &args(Some("u1"), None));
+        let out = run_line(&mut db, console(), "rup track demote", &args(Some("u1"), None));
         assert!(out.lines.iter().any(|l| l.contains("mod")));
     }
 
     #[test]
     fn reload_and_import_report_ops() {
         let mut db = Database::new();
-        let out = run_line(&mut db, console(), "lp reload", &args(None, None));
+        let out = run_line(&mut db, console(), "rup reload", &args(None, None));
         assert_eq!(out.op, Some(Op::Reload));
-        let out = run_line(&mut db, console(), "lp import", &args(None, None));
+        let out = run_line(&mut db, console(), "rup import", &args(None, None));
         assert_eq!(out.op, Some(Op::Import));
     }
 

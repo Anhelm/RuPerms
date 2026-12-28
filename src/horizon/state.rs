@@ -46,7 +46,7 @@ pub(crate) fn engine() -> &'static RwLock<Engine> {
     ENGINE.get_or_init(|| RwLock::new(Engine::fresh()))
 }
 
-/// The last `groups.toml` text the config hooks saw (for `/lp import`).
+/// The last `groups.toml` text the config hooks saw (for `/rup import`).
 pub(crate) fn groups_toml_text() -> &'static Mutex<Option<String>> {
     static TEXT: OnceLock<Mutex<Option<String>>> = OnceLock::new();
     TEXT.get_or_init(|| Mutex::new(None))

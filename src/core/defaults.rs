@@ -17,10 +17,10 @@ op-fallback-level = 3
 "#;
 
 /// The default `config/ruperms/groups.toml` the game writes when missing.
-/// It seeds `groups.json` on first start; `/lp import` re-adds groups that
+/// It seeds `groups.json` on first start; `/rup import` re-adds groups that
 /// are missing from `groups.json` out of this file.
 pub const DEFAULT_GROUPS_TOML: &str = r#"# Default group definitions for RuPerms.
-# These seed the server's groups.json on first start and on `/lp import`;
+# These seed the server's groups.json on first start and on `/rup import`;
 # groups.json stays the authoritative copy afterwards.
 #
 # Per group: `weight` (int, tie-breaker), `inherit` (parents), `nodes`

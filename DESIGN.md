@@ -52,7 +52,7 @@ empty RuPerms database degrades gracefully to vanilla op levels.
 * Named `[a-z0-9_-]{1,32}`, created by command or config.
 * `default` group exists always, applies to every user, cannot be deleted.
 * Each group: `nodes: {pattern: tristate}`, `parent-groups: [..]` (inheritance, acyclic), `weight`
-  (int, default 0), optional `display-name` / `prefix` (strings, surfaced in `/lp user info`).
+  (int, default 0), optional `display-name` / `prefix` (strings, surfaced in `/rup user info`).
 * Inheritance: user effective nodes = own nodes ∪ (BFS over parent groups). A user is member of
   groups via `user.groups` (direct) plus `parent-groups` edges between groups.
 
@@ -60,16 +60,16 @@ empty RuPerms database degrades gracefully to vanilla op levels.
 
 * Keyed by UUID string (`"d0e7…"`). Record: `name` (last seen), `groups` (direct memberships),
   `primary-group` (optional), `nodes` (personal patterns).
-* Users are created on first `/lp user <name> …` command (name resolved online via
+* Users are created on first `/rup user <name> …` command (name resolved online via
   `PlayersServerHost::player_by_name`, else refused) and lazily on `player_logged_in`.
-* Removal of every group/node leaves the record (harmless) until `/lp user <u> clear` deletes it.
+* Removal of every group/node leaves the record (harmless) until `/rup user <u> clear` deletes it.
 
 ### Contexts, timed permissions, tracks
 
 * v1 ignores query contexts (single global scope); contexts are accepted and ignored (documented).
 * Timed/temporary permissions: not in v1 (schema leaves room: entries may gain `expires` later).
-* Tracks: `tracks.json`, name → ordered group list; `/lp track <name> promote|demote <user>`
-  moves the user along the ladder. `/lp track list`.
+* Tracks: `tracks.json`, name → ordered group list; `/rup track <name> promote|demote <user>`
+  moves the user along the ladder. `/rup track list`.
 
 ## Storage layout
 
@@ -89,10 +89,10 @@ small TOML-subset reader — no external crates):
 | File | Keys |
 |---|---|
 | `ruperms/config.toml` | `chat-prefix = "&8[&bRuPerms&8]"` — message prefix; `default-group = "default"`; `autosave = true` |
-| `ruperms/groups.toml` | Default group definitions for a fresh install (`[groups.default]`, `[groups.vip]` with `nodes = [...]` / `inherit = [...]` / `weight = N`), imported on first run and on `/lp import` |
+| `ruperms/groups.toml` | Default group definitions for a fresh install (`[groups.default]`, `[groups.vip]` with `nodes = [...]` / `inherit = [...]` / `weight = N`), imported on first run and on `/rup import` |
 
 `groups.json` is authoritative once it exists; `groups.toml` is the seed/restore source
-(`/lp import` re-adds missing groups from it).
+(`/rup import` re-adds missing groups from it).
 
 ## Horizon permission-service integration
 
@@ -106,7 +106,7 @@ Horizon's server has a **single selected permission handler** (server.properties
   `PermissionValue` matching the node's declared type, or map engine errors to
   `PermissionError`. The answer never reads disk/network (engine state is in-memory); refresh
   happens through commands/hooks outside the query path.
-* After mutations that change answers for a player (`/lp user … group add`, permission set…):
+* After mutations that change answers for a player (`/rup user … group add`, permission set…):
   `ServerHost::player_resend_command_tree(player)` for every online affected player.
 
 Installation therefore is: drop `ruperms-<v>.hnmod` into mods + add
@@ -131,25 +131,25 @@ Execution via `run_mod_command` (`Flow::Cancel`). Custom argument types register
 Usages (all admin ones share node `ruperms.admin`; console/command-blocks run them by level 3):
 
 ```text
-lp                                     — help
-lp info                                — your own groups (level 0, plain command)
-lp user <user:ruperms:user> info
-lp user <user:ruperms:user> group add <group:ruperms:group>
-lp user <user:ruperms:user> group remove <group:ruperms:group>
-lp user <user:ruperms:user> parent set <group:ruperms:group>
-lp user <user:ruperms:user> permission set <node:ruperms:node> [state:ruperms:state]
-lp user <user:ruperms:user> permission unset <node:ruperms:node>
-lp user <user:ruperms:user> clear
-lp group create <group:ruperms:group> [weight:integer(0,1000)]
-lp group delete <group:ruperms:group>                         (default group protected)
-lp group list
-lp group <group:ruperms:group> info
-lp group <group:ruperms:group> permission set|unset <node:ruperms:node> [state]
-lp group <group:ruperms:group> parent add|remove <parent:ruperms:parent>
-lp track list
-lp track promote|demote <track:ruperms:track> <user:ruperms:user>
-lp reload                              — re-read json+toml from disk
-lp import                              — re-seed missing groups from groups.toml
+rup                                     — help
+rup info                                — your own groups (level 0, plain command)
+rup user <user:ruperms:user> info
+rup user <user:ruperms:user> group add <group:ruperms:group>
+rup user <user:ruperms:user> group remove <group:ruperms:group>
+rup user <user:ruperms:user> parent set <group:ruperms:group>
+rup user <user:ruperms:user> permission set <node:ruperms:node> [state:ruperms:state]
+rup user <user:ruperms:user> permission unset <node:ruperms:node>
+rup user <user:ruperms:user> clear
+rup group create <group:ruperms:group> [weight:integer(0,1000)]
+rup group delete <group:ruperms:group>                         (default group protected)
+rup group list
+rup group <group:ruperms:group> info
+rup group <group:ruperms:group> permission set|unset <node:ruperms:node> [state]
+rup group <group:ruperms:group> parent add|remove <parent:ruperms:parent>
+rup track list
+rup track promote|demote <track:ruperms:track> <user:ruperms:user>
+rup reload                              — re-read json+toml from disk
+rup import                              — re-seed missing groups from groups.toml
 ```
 
 `<user:ruperms:user>` is our own argument type: it accepts an online player's

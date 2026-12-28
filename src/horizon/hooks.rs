@@ -59,7 +59,7 @@ fn apply_config(config: &ConfigFile) {
             *state::groups_toml_text()
                 .lock()
                 .unwrap_or_else(|e| e.into_inner()) = Some(config.text.clone());
-            log("groups.toml stored (usable by /lp import)");
+            log("groups.toml stored (usable by /rup import)");
         }
         _ => {}
     }
@@ -150,26 +150,26 @@ pub(crate) fn permission_handler_query(
 // ----- commands -------------------------------------------------------------
 
 const ADMIN_USAGES: &[&str] = &[
-    "lp user <user:ruperms:user> info",
-    "lp user <user:ruperms:user> group add <group:ruperms:group>",
-    "lp user <user:ruperms:user> group remove <group:ruperms:group>",
-    "lp user <user:ruperms:user> parent set <group:ruperms:group>",
-    "lp user <user:ruperms:user> permission set <node:ruperms:node> [state:ruperms:state]",
-    "lp user <user:ruperms:user> permission unset <node:ruperms:node>",
-    "lp user <user:ruperms:user> clear",
-    "lp group create <group:ruperms:group> [weight:integer(0,1000)]",
-    "lp group delete <group:ruperms:group>",
-    "lp group list",
-    "lp group <group:ruperms:group> info",
-    "lp group <group:ruperms:group> permission set <node:ruperms:node> [state:ruperms:state]",
-    "lp group <group:ruperms:group> permission unset <node:ruperms:node>",
-    "lp group <group:ruperms:group> parent add <parent:ruperms:parent>",
-    "lp group <group:ruperms:group> parent remove <parent:ruperms:parent>",
-    "lp track list",
-    "lp track promote <track:ruperms:track> <user:ruperms:user>",
-    "lp track demote <track:ruperms:track> <user:ruperms:user>",
-    "lp reload",
-    "lp import",
+    "rup user <user:ruperms:user> info",
+    "rup user <user:ruperms:user> group add <group:ruperms:group>",
+    "rup user <user:ruperms:user> group remove <group:ruperms:group>",
+    "rup user <user:ruperms:user> parent set <group:ruperms:group>",
+    "rup user <user:ruperms:user> permission set <node:ruperms:node> [state:ruperms:state]",
+    "rup user <user:ruperms:user> permission unset <node:ruperms:node>",
+    "rup user <user:ruperms:user> clear",
+    "rup group create <group:ruperms:group> [weight:integer(0,1000)]",
+    "rup group delete <group:ruperms:group>",
+    "rup group list",
+    "rup group <group:ruperms:group> info",
+    "rup group <group:ruperms:group> permission set <node:ruperms:node> [state:ruperms:state]",
+    "rup group <group:ruperms:group> permission unset <node:ruperms:node>",
+    "rup group <group:ruperms:group> parent add <parent:ruperms:parent>",
+    "rup group <group:ruperms:group> parent remove <parent:ruperms:parent>",
+    "rup track list",
+    "rup track promote <track:ruperms:track> <user:ruperms:user>",
+    "rup track demote <track:ruperms:track> <user:ruperms:user>",
+    "rup reload",
+    "rup import",
 ];
 
 pub(crate) fn register_commands(
@@ -177,8 +177,8 @@ pub(crate) fn register_commands(
     event: &mut RegisterCommandsEvent<'_>,
 ) {
     // The public usages: help and one's own groups.
-    event.commands.push(Command::new("lp"));
-    event.commands.push(Command::new("lp info"));
+    event.commands.push(Command::new("rup"));
+    event.commands.push(Command::new("rup info"));
 }
 
 pub(crate) fn register_node_commands(

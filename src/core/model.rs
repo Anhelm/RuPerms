@@ -24,9 +24,9 @@ pub struct GroupDef {
     pub parents: Vec<String>,
     /// Normalized pattern → granted.
     pub nodes: BTreeMap<String, bool>,
-    /// Optional display name shown by `/lp group info`.
+    /// Optional display name shown by `/rup group info`.
     pub display_name: Option<String>,
-    /// Optional chat prefix surfaced by `/lp user info`.
+    /// Optional chat prefix surfaced by `/rup user info`.
     pub prefix: Option<String>,
 }
 

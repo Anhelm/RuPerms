@@ -1,7 +1,7 @@
 id = "ruperms"
 name = "RuPerms"
 version = "0.1.0"
-description = "LuckPerms-style permission groups for Horizon: nodes with wildcards, group inheritance, /lp admin commands, and a server permission handler."
+description = "LuckPerms-style permission groups for Horizon: nodes with wildcards, group inheritance, /rup admin commands, and a server permission handler."
 authors = ["Anhelm"]
 license = "MIT"
 license_url = "https://github.com/Anhelm/RuPerms/blob/main/LICENSE"
