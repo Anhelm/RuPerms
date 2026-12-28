@@ -14,3 +14,7 @@
 # Local offline-build override (sandbox only, not committed)
 /.cargo/
 
+
+# Local-only lock (sandbox builds use vendored sources with stub checksums)
+/Cargo.lock
+
