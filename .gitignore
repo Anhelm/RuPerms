@@ -1,0 +1,16 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Launcher-provisioned SDK (pinned, not part of the repo)
+/.horizon/
+
+# Vendored registry crates for offline sandbox builds (tools/vendor.js)
+/vendor/
+
+# Local scratch
+*.log
+
+# Local offline-build override (sandbox only, not committed)
+/.cargo/
+

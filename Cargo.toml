@@ -1,0 +1,13 @@
+[package]
+name = "ruperms"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "LuckPerms-style permission groups for Horizon"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
