@@ -13,7 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { execFileSync } = require('child_process');
+const { spawnSync } = require('child_process');
 
 const PINNED_HORIZON_COMMIT = '32847fd831fbc510add5a2596e3350a8df2d0790';
 const MIXINS_COMMIT = '4b21053b491513f3991272cca1898e39889de06c';
@@ -83,14 +83,24 @@ async function main() {
   // Cargo.lock + sdk.json); the other assets are prebuilt engine archives.
   const url = 'https://github.com/horizon-rust/horizon/releases/download/' + tag + '/api-source.tar.xz';
   const archive = path.join(repoRoot, '.horizon', 'sdk.tar.xz');
-  fs.mkdirSync(path.dirname(archive), { recursive: true });
+  // Extract into a staging folder OUTSIDE the destination: the archive may
+  // contain a top-level directory, and copying a folder into its own subtree
+  // fails.
+  const staging = path.join(repoRoot, '.horizon', 'sdk-tmp');
+  fs.mkdirSync(staging, { recursive: true });
   log('downloading ' + url);
   await download(url, archive);
   log('extracting...');
-  fs.rmSync(sdkRoot, { recursive: true, force: true });
-  fs.mkdirSync(sdkRoot, { recursive: true });
-  execFileSync('tar', ['-xf', archive, '-C', sdkRoot]);
-  copyCrates(sdkRoot);
+  const extracted = spawnSync('tar', ['-xf', archive, '-C', staging], { stdio: 'ignore' });
+  if (extracted.error) throw extracted.error;
+  if (extracted.status !== 0) throw new Error('tar extraction failed with code ' + extracted.status);
+  const nested = path.join(staging, PINNED_HORIZON_COMMIT);
+  if (fs.existsSync(path.join(nested, 'crates', 'horizon-mod-api'))) {
+    copyCrates(nested);
+  } else {
+    copyCrates(staging);
+  }
+  fs.rmSync(staging, { recursive: true, force: true });
 }
 
 main().catch((e) => fail(e.message));
