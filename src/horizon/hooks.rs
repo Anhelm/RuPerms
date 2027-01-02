@@ -199,6 +199,14 @@ pub(crate) fn run_mod_command(
 ) -> Flow {
     let invocation: &CommandInvocation = event.command;
     let literals = invocation.literals.clone();
+    // Pass foreign commands through: the chain stops at the first mod that
+    // cancels, so swallowing someone else's `/ruc` breaks the other mods.
+    if !matches!(
+        literals.first().map(|s| s.as_str()),
+        Some("rup") | Some("permissions")
+    ) {
+        return Flow::Continue;
+    }
 
     let sender_uuid = match event.source {
         CommandSource::Player { player, .. } => state::uuid_key(player.uuid()),
